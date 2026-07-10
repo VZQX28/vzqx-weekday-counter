@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VZQX Weekday Counter</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.25rem;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      background: radial-gradient(circle at 50% 30%, #13202e 0%, #06070d 70%);
+      color: #eef2ff;
+      text-align: center;
+      padding: 2rem;
+    }
+    .badge {
+      font-size: 0.78rem; letter-spacing: 0.34em; text-transform: uppercase;
+      color: #9ecbff; opacity: 0.7;
+    }
+    .today {
+      font-size: 1.05rem; letter-spacing: 0.14em; text-transform: uppercase; color: #eef2ff;
+    }
+    .today .tag {
+      margin-left: 0.6rem; font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 999px;
+      background: rgba(126, 231, 168, 0.14); color: #8ff0c4; letter-spacing: 0.08em;
+    }
+    .today .tag.weekend { background: rgba(251, 191, 36, 0.15); color: #fbd98a; }
+    .card {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 1.75rem;
+      padding: 2.75rem 3.25rem;
+      backdrop-filter: blur(12px);
+      min-width: min(90vw, 460px);
+    }
+    .label {
+      font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(238, 242, 255, 0.45); margin-bottom: 0.8rem;
+    }
+    .count { font-size: clamp(3rem, 14vw, 5.5rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+    .unit { margin-top: 0.55rem; font-size: 1rem; letter-spacing: 0.18em; text-transform: uppercase; color: #9ecbff; }
+    .week {
+      display: flex; gap: 0.5rem; justify-content: center; margin-top: 1.6rem;
+    }
+    .week .dot {
+      width: 2.1rem; height: 2.1rem; display: grid; place-items: center;
+      border-radius: 0.6rem; font-size: 0.72rem; letter-spacing: 0.03em;
+      border: 1px solid rgba(255, 255, 255, 0.08); color: rgba(238, 242, 255, 0.4);
+    }
+    .week .dot.weekday { color: rgba(238, 242, 255, 0.75); }
+    .week .dot.today { background: #64b7ff; border-color: #64b7ff; color: #06070d; font-weight: 700; }
+    .sub { font-size: 0.85rem; color: rgba(238, 242, 255, 0.4); }
+  </style>
+</head>
+<body>
+  <div class="badge">Deployed on VZQX</div>
+
+  <div class="today" id="today"></div>
+
+  <div class="card">
+    <div class="label">Weekdays elapsed</div>
+    <div class="count" id="count">0</div>
+    <div class="unit">business days</div>
+    <div class="week" id="week"></div>
+  </div>
+
+  <div class="sub" id="since"></div>
+  <div class="sub">A tiny weekday-counter app to test the VZQX deploy pipeline.</div>
+
+  <script>
+    // Weekdays (Mon–Fri) elapsed since a fixed start date.
+    const START = new Date(2026, 0, 1); // Jan 1, 2026 (local time)
+    const NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const SHORT = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+    function weekdaysBetween(start, end) {
+      const d = new Date(start); d.setHours(0, 0, 0, 0);
+      const e = new Date(end);   e.setHours(0, 0, 0, 0);
+      let n = 0;
+      while (d < e) {
+        const day = d.getDay();
+        if (day !== 0 && day !== 6) n++;
+        d.setDate(d.getDate() + 1);
+      }
+      return n;
+    }
+
+    function update() {
+      const now = new Date();
+      const dow = now.getDay();
+      const isWeekend = dow === 0 || dow === 6;
+
+      document.getElementById("count").textContent = weekdaysBetween(START, now).toLocaleString();
+
+      const today = document.getElementById("today");
+      today.innerHTML = NAMES[dow] +
+        '<span class="tag ' + (isWeekend ? "weekend" : "") + '">' + (isWeekend ? "weekend" : "weekday") + "</span>";
+
+      const week = document.getElementById("week");
+      week.innerHTML = "";
+      for (let i = 0; i < 7; i++) {
+        const el = document.createElement("div");
+        const weekday = i !== 0 && i !== 6;
+        el.className = "dot" + (weekday ? " weekday" : "") + (i === dow ? " today" : "");
+        el.textContent = SHORT[i];
+        week.appendChild(el);
+      }
+
+      document.getElementById("since").textContent =
+        "since " + START.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) + " · Mon–Fri only";
+    }
+
+    update();
+    setInterval(update, 60000); // roll over at midnight without a reload
+  </script>
+</body>
+</html>
